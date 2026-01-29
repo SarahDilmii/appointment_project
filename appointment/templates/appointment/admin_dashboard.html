@@ -1,0 +1,24 @@
+@user_passes_test(lambda u: u.is_superuser)
+def admin_dashboard(request):
+    # Statistiques globales
+    total_appointments = Appointment.objects.count()
+    pending_appointments = Appointment.objects.filter(status='PENDING').count()
+    today_appointments = Appointment.objects.filter(
+        desired_datetime__date=timezone.now().date()
+    ).count()
+
+    # Statistiques par service
+    service_stats = Appointment.objects.values('service').annotate(
+        total=Count('id'),
+        pending=Count('id', filter=Q(status='PENDING')),
+        accepted=Count('id', filter=Q(status='ACCEPTED')),
+    )
+
+    context = {
+        'total_appointments': total_appointments,
+        'pending_appointments': pending_appointments,
+        'today_appointments': today_appointments,
+        'service_stats': service_stats,
+    }
+
+    return render(request, 'appointment/admin_dashboard.html', context)

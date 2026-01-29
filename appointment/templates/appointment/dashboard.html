@@ -1,0 +1,566 @@
+{% extends 'appointment/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="welcome-content">
+            <h1>Welcome back, {{ user.username }}! 👋</h1>
+            <p>Here's what's happening with your appointments today.</p>
+        </div>
+        <div class="welcome-actions">
+            <a href="{% url 'create_appointment' %}" class="btn-primary-lg">
+                <i class="fas fa-plus"></i> New Appointment
+            </a>
+            <a href="{% url 'appointment_list' %}" class="btn-outline-lg">
+                <i class="fas fa-list"></i> View All
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #e3f2fd;">
+                <i class="fas fa-calendar-check" style="color: #2196f3;"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Total Appointments</h3>
+                <h2>{{ total_count }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #fff3e0;">
+                <i class="fas fa-clock" style="color: #ff9800;"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Pending</h3>
+                <h2>{{ pending_count }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #e8f5e9;">
+                <i class="fas fa-check-circle" style="color: #4caf50;"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Accepted</h3>
+                <h2>{{ accepted_count }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #fce4ec;">
+                <i class="fas fa-times-circle" style="color: #e91e63;"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Rejected</h3>
+                <h2>{{ rejected_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Appointments -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-calendar-day"></i> Today's Appointments</h2>
+            <a href="{% url 'appointment_list' %}?filter=today" class="view-all">View All</a>
+        </div>
+
+        {% if today_appointments %}
+        <div class="appointments-list">
+            {% for appointment in today_appointments %}
+            <div class="appointment-item">
+                <div class="appointment-time">
+                    <span class="time">{{ appointment.desired_datetime|time:"H:i" }}</span>
+                    <span class="date">{{ appointment.desired_datetime|date:"M d" }}</span>
+                </div>
+                <div class="appointment-details">
+                    <h4>{{ appointment.name }}</h4>
+                    <p class="service">{{ appointment.get_service_display }}</p>
+                    <p class="reason">{{ appointment.reason|truncatechars:50 }}</p>
+                </div>
+                <div class="appointment-status">
+                    <span class="status-badge status-{{ appointment.status|lower }}">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </div>
+                <div class="appointment-actions">
+                    <a href="{% url 'edit_appointment' appointment.id %}" class="btn-action-sm">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times fa-3x"></i>
+            <p>No appointments scheduled for today</p>
+            <a href="{% url 'create_appointment' %}" class="btn-primary">Schedule One</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-history"></i> Recent Activity</h2>
+        </div>
+
+        <div class="activity-timeline">
+            {% for activity in recent_activity %}
+            <div class="activity-item">
+                <div class="activity-icon">
+                    <i class="fas
+                        {% if activity.type == 'created' %}fa-plus-circle
+                        {% elif activity.type == 'updated' %}fa-edit
+                        {% else %}fa-trash-alt
+                        {% endif %}"></i>
+                </div>
+                <div class="activity-content">
+                    <p>{{ activity.message }}</p>
+                    <span class="activity-time">{{ activity.time|timesince }} ago</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <p>No recent activity</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-calendar-week"></i> Upcoming This Week</h2>
+            <a href="{% url 'appointment_list' %}" class="view-all">View All</a>
+        </div>
+
+        {% if upcoming_appointments %}
+        <div class="upcoming-grid">
+            {% for appointment in upcoming_appointments %}
+            <div class="upcoming-card">
+                <div class="upcoming-header">
+                    <h4>{{ appointment.name }}</h4>
+                    <span class="upcoming-date">
+                        {{ appointment.desired_datetime|date:"D, M d" }}
+                    </span>
+                </div>
+                <div class="upcoming-body">
+                    <p><i class="fas fa-briefcase"></i> {{ appointment.get_service_display }}</p>
+                    <p><i class="fas fa-clock"></i> {{ appointment.desired_datetime|time:"H:i" }}</p>
+                    <p class="status-badge-inline status-{{ appointment.status|lower }}">
+                        {{ appointment.get_status_display }}
+                    </p>
+                </div>
+                <div class="upcoming-actions">
+                    <a href="{% url 'edit_appointment' appointment.id %}" class="btn-action-sm">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-alt fa-3x"></i>
+            <p>No upcoming appointments this week</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* Dashboard Container */
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Welcome Banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .welcome-content h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .welcome-content p {
+        font-size: 1.2em;
+        opacity: 0.9;
+    }
+
+    .welcome-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .btn-primary-lg {
+        background: white;
+        color: #667eea;
+        padding: 15px 30px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-lg {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+        padding: 15px 30px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary-lg:hover, .btn-outline-lg:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Stats Overview */
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stat-icon i {
+        font-size: 1.8em;
+    }
+
+    .stat-info h3 {
+        color: #666;
+        font-size: 1em;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .stat-info h2 {
+        color: #333;
+        font-size: 2.2em;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* Section Cards */
+    .section-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+
+    .section-header h2 {
+        color: #333;
+        font-size: 1.5em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .view-all {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .view-all:hover {
+        color: #764ba2;
+    }
+
+    /* Appointments List */
+    .appointments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .appointment-item {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 20px;
+        align-items: center;
+        padding: 20px;
+        border-radius: 12px;
+        background: #fafafa;
+        transition: all 0.3s ease;
+    }
+
+    .appointment-item:hover {
+        background: #f5f5f5;
+        transform: translateX(5px);
+    }
+
+    .appointment-time {
+        text-align: center;
+        min-width: 80px;
+    }
+
+    .appointment-time .time {
+        display: block;
+        font-size: 1.4em;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .appointment-time .date {
+        font-size: 0.9em;
+        color: #666;
+    }
+
+    .appointment-details h4 {
+        color: #333;
+        margin-bottom: 5px;
+        font-size: 1.1em;
+    }
+
+    .appointment-details .service {
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .appointment-details .reason {
+        color: #666;
+        font-size: 0.9em;
+        margin: 0;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9em;
+        display: inline-block;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-accepted {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-badge-inline {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+
+    /* Activity Timeline */
+    .activity-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .activity-icon i {
+        color: #667eea;
+    }
+
+    .activity-content p {
+        margin: 0 0 5px 0;
+        color: #333;
+    }
+
+    .activity-time {
+        font-size: 0.9em;
+        color: #666;
+    }
+
+    /* Upcoming Grid */
+    .upcoming-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .upcoming-card {
+        background: #fafafa;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+    }
+
+    .upcoming-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        border-color: #667eea;
+    }
+
+    .upcoming-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .upcoming-header h4 {
+        color: #333;
+        margin: 0;
+    }
+
+    .upcoming-date {
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    .upcoming-body p {
+        margin: 8px 0;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .upcoming-body i {
+        width: 20px;
+        color: #667eea;
+    }
+
+    /* Empty States */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #999;
+    }
+
+    .empty-state i {
+        margin-bottom: 15px;
+        color: #ddd;
+    }
+
+    .empty-state p {
+        margin-bottom: 15px;
+        font-size: 1.1em;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: #764ba2;
+        transform: translateY(-2px);
+    }
+
+    /* Buttons */
+    .btn-action-sm {
+        padding: 8px 16px;
+        background: #667eea;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+    }
+
+    .btn-action-sm:hover {
+        background: #764ba2;
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}

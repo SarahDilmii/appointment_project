@@ -1,0 +1,613 @@
+{% extends 'appointment/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="detail-container">
+    <!-- Header -->
+    <div class="detail-header">
+        <div class="header-content">
+            <h1><i class="fas fa-calendar-check"></i> Appointment Details</h1>
+            <p class="subtitle">Complete information for appointment #{{ appointment.id }}</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'edit_appointment' appointment.id %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'appointment_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Banner -->
+    <div class="status-banner status-{{ appointment.status|lower }}">
+        <div class="status-content">
+            <h2>
+                <i class="fas
+                    {% if appointment.status == 'PENDING' %}fa-clock
+                    {% elif appointment.status == 'ACCEPTED' %}fa-check-circle
+                    {% else %}fa-times-circle
+                    {% endif %}"></i>
+                Status: {{ appointment.get_status_display }}
+            </h2>
+            <p>
+                {% if appointment.status == 'PENDING' %}
+                ⏳ Waiting for confirmation. You'll be notified when a decision is made.
+                {% elif appointment.status == 'ACCEPTED' %}
+                ✅ Your appointment has been confirmed. Please arrive 10 minutes early.
+                {% else %}
+                ❌ This appointment has been rejected. Please contact administration for more information.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="detail-content">
+        <div class="detail-grid">
+            <!-- Left Column - Appointment Info -->
+            <div class="detail-card">
+                <h3><i class="fas fa-info-circle"></i> Appointment Information</h3>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Appointment ID:</span>
+                        <span class="info-value">#{{ appointment.id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Created On:</span>
+                        <span class="info-value">{{ appointment.created_at|date:"F d, Y H:i" }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Updated:</span>
+                        <span class="info-value">{{ appointment.updated_at|date:"F d, Y H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Date & Time -->
+            <div class="detail-card datetime-card {% if is_today %}today{% endif %}">
+                <h3><i class="fas fa-calendar-day"></i> Date & Time</h3>
+
+                <div class="datetime-display">
+                    <div class="date-main">
+                        <i class="fas fa-calendar-alt"></i>
+                        {{ appointment.desired_datetime|date:"l, F d, Y" }}
+                    </div>
+                    <div class="time-main">
+                        <i class="fas fa-clock"></i>
+                        {{ appointment.desired_datetime|time:"H:i" }}
+                    </div>
+
+                    {% if is_today %}
+                    <div class="time-badge today-badge">
+                        <i class="fas fa-bell"></i> TODAY
+                    </div>
+                    {% elif is_past %}
+                    <div class="time-badge past-badge">
+                        <i class="fas fa-history"></i> PAST
+                    </div>
+                    {% else %}
+                    <div class="time-badge upcoming-badge">
+                        <i class="fas fa-calendar-check"></i> UPCOMING
+                    </div>
+                    {% endif %}
+
+                    {% if not is_past %}
+                    <div class="time-until">
+                        <i class="fas fa-hourglass-half"></i>
+                        {% if time_until.days > 0 %}
+                        {{ time_until.days }} day{{ time_until.days|pluralize }} from now
+                        {% elif time_until.seconds > 3600 %}
+                        {{ time_until.seconds|divisibleby:3600 }} hour{{ time_until.seconds|divisibleby:3600|pluralize }} from now
+                        {% else %}
+                        Less than an hour from now
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="detail-card">
+            <h3><i class="fas fa-user-circle"></i> Contact Information</h3>
+
+            <div class="contact-grid">
+                <div class="contact-item">
+                    <div class="contact-label">
+                        <i class="fas fa-user"></i> Full Name
+                    </div>
+                    <div class="contact-value">{{ appointment.name }}</div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-label">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </div>
+                    <div class="contact-value">
+                        <a href="mailto:{{ appointment.email }}">{{ appointment.email }}</a>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <div class="contact-label">
+                        <i class="fas fa-user-tie"></i> Account
+                    </div>
+                    <div class="contact-value">{{ appointment.user.username }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service & Reason -->
+        <div class="detail-card">
+            <h3><i class="fas fa-briefcase"></i> Service Details</h3>
+
+            <div class="service-section">
+                <div class="service-badge-large">
+                    <i class="fas
+                        {% if appointment.service == 'ADMIN' %}fa-building
+                        {% elif appointment.service == 'TEACHER' %}fa-chalkboard-teacher
+                        {% else %}fa-graduation-cap
+                        {% endif %} fa-2x"></i>
+                    <div>
+                        <h4>{{ appointment.get_service_display }}</h4>
+                        <p>Service Type</p>
+                    </div>
+                </div>
+
+                <div class="reason-section">
+                    <h4><i class="fas fa-comment-dots"></i> Reason for Appointment</h4>
+                    <div class="reason-content">
+                        {{ appointment.reason|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-section">
+            <h3><i class="fas fa-cogs"></i> Actions</h3>
+
+            <div class="action-buttons">
+                <a href="{% url 'edit_appointment' appointment.id %}" class="btn-action btn-edit-large">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit Appointment</span>
+                    <small>Modify details</small>
+                </a>
+
+                <a href="{% url 'delete_appointment' appointment.id %}" class="btn-action btn-delete-large">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>Delete Appointment</span>
+                    <small>Remove permanently</small>
+                </a>
+
+                {% if not is_past %}
+                <a href="#" class="btn-action btn-reminder-large" onclick="setReminder({{ appointment.id }})">
+                    <i class="fas fa-bell"></i>
+                    <span>Set Reminder</span>
+                    <small>Get notified</small>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'appointment_list' %}" class="btn-action btn-back-large">
+                    <i class="fas fa-list"></i>
+                    <span>Back to List</span>
+                    <small>View all appointments</small>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Container */
+    .detail-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Header */
+    .detail-header {
+        background: linear-gradient(135deg, #0b3c5d 0%, #1d7a8c 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header-content h1 {
+        font-size: 2.2em;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .header-content .subtitle {
+        font-size: 1.1em;
+        opacity: 0.9;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .header-actions .btn {
+        padding: 12px 25px;
+        border-radius: 10px;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+    }
+
+    /* Status Banner */
+    .status-banner {
+        padding: 25px 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        color: white;
+    }
+
+    .status-pending {
+        background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    }
+
+    .status-accepted {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .status-rejected {
+        background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+    }
+
+    .status-content h2 {
+        margin: 0 0 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .status-content p {
+        margin: 0;
+        font-size: 1.1em;
+        opacity: 0.95;
+    }
+
+    /* Detail Grid */
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Detail Cards */
+    .detail-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+    }
+
+    .detail-card h3 {
+        color: #0b3c5d;
+        margin-bottom: 25px;
+        font-size: 1.4em;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .info-item {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid #1d7a8c;
+    }
+
+    .info-label {
+        display: block;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+        font-size: 0.9em;
+    }
+
+    .info-value {
+        display: block;
+        color: #0b3c5d;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
+    /* Date & Time Card */
+    .datetime-card {
+        text-align: center;
+        position: relative;
+    }
+
+    .datetime-card.today {
+        border: 3px solid #28a745;
+    }
+
+    .datetime-display {
+        padding: 20px;
+    }
+
+    .date-main, .time-main {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: #0b3c5d;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .time-badge {
+        display: inline-block;
+        padding: 10px 25px;
+        border-radius: 25px;
+        font-weight: 700;
+        margin: 15px 0;
+    }
+
+    .today-badge {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .upcoming-badge {
+        background: #cce5ff;
+        color: #004085;
+    }
+
+    .past-badge {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .time-until {
+        margin-top: 20px;
+        color: #6c757d;
+        font-size: 1.1em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    /* Contact Grid */
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .contact-item {
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+    }
+
+    .contact-label {
+        color: #6c757d;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .contact-value {
+        color: #0b3c5d;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
+    .contact-value a {
+        color: #1d7a8c;
+        text-decoration: none;
+    }
+
+    .contact-value a:hover {
+        text-decoration: underline;
+    }
+
+    /* Service Section */
+    .service-badge-large {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 25px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        border: 2px solid #e9ecef;
+    }
+
+    .service-badge-large i {
+        color: #1d7a8c;
+    }
+
+    .service-badge-large h4 {
+        color: #0b3c5d;
+        margin: 0 0 5px 0;
+        font-size: 1.4em;
+    }
+
+    .service-badge-large p {
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .reason-section h4 {
+        color: #495057;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .reason-content {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        border: 1px solid #e9ecef;
+        line-height: 1.8;
+        color: #495057;
+        font-size: 1.1em;
+    }
+
+    /* Actions Section */
+    .actions-section {
+        margin-top: 40px;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .btn-action {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-decoration: none;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-edit-large {
+        border-color: #cce5ff;
+    }
+
+    .btn-edit-large i {
+        color: #007bff;
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+
+    .btn-delete-large {
+        border-color: #f8d7da;
+    }
+
+    .btn-delete-large i {
+        color: #dc3545;
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+
+    .btn-reminder-large {
+        border-color: #fff3cd;
+    }
+
+    .btn-reminder-large i {
+        color: #ffc107;
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+
+    .btn-back-large {
+        border-color: #e2e3e5;
+    }
+
+    .btn-back-large i {
+        color: #6c757d;
+        font-size: 2em;
+        margin-bottom: 10px;
+    }
+
+    .btn-action span {
+        display: block;
+        color: #0b3c5d;
+        font-weight: 700;
+        font-size: 1.2em;
+        margin-bottom: 5px;
+    }
+
+    .btn-action small {
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .detail-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .header-actions {
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .header-actions .btn {
+            justify-content: center;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+function setReminder(appointmentId) {
+    alert('Reminder set for appointment #' + appointmentId + '!\n\nIn a real implementation, this would add a calendar reminder.');
+}
+
+// Option: Imprimer les détails
+function printAppointment() {
+    window.print();
+}
+
+// Option: Partager (démonstration)
+function shareAppointment() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'My Appointment Details',
+            text: 'Check out my appointment details',
+            url: window.location.href
+        });
+    } else {
+        alert('Copy this link to share: ' + window.location.href);
+    }
+}
+</script>
+{% endblock %}

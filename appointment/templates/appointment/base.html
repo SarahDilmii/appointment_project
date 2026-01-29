@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Appointment Management System</title>
+  <link rel="stylesheet" href="{% static 'appointment/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="msg {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<header class="topbar">
+    <div class="topbar__inner">
+        <div class="brand">
+            <i class="fas fa-calendar-alt"></i> Appointment System
+        </div>
+
+        <nav class="nav">
+            <a href="{% url 'home' %}">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="{% url 'create_appointment' %}">
+                <i class="fas fa-plus"></i> New Appointment
+            </a>
+            <a href="{% url 'appointment_list' %}">
+                <i class="fas fa-list"></i> Appointments
+            </a>
+        </nav>
+
+        <div class="auth">
+            {% if user.is_authenticated %}
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span class="user-name">{{ user.username }}</span>
+                </div>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            {% else %}
+                <a class="btn btn-primary" href="{% url 'login' %}">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+<!-- Notification Bell -->
+<div class="notification-container">
+    <button class="notification-btn" id="notificationBtn">
+        <i class="fas fa-bell"></i>
+        {% if unread_notifications %}
+        <span class="notification-count">{{ unread_notifications }}</span>
+        {% endif %}
+    </button>
+    <div class="notification-dropdown" id="notificationDropdown">
+        <div class="notification-header">
+            <h4>Notifications</h4>
+            <a href="#" class="mark-all-read">Mark all as read</a>
+        </div>
+        <div class="notification-list">
+            <!-- Notifications will be loaded here -->
+        </div>
+        <div class="notification-footer">
+            <a href="{% url 'appointment_list' %}">View all appointments</a>
+        </div>
+    </div>
+</div>
+</main>
+
+</body>
+</html>

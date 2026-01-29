@@ -1,0 +1,498 @@
+{% extends 'appointment/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="create-appointment-container">
+    <div class="page-header">
+        <h1><i class="fas fa-calendar-plus"></i> Schedule New Appointment</h1>
+        <p class="subtitle">Fill in the details to book your appointment</p>
+    </div>
+
+    <div class="appointment-form-card">
+        <div class="form-header">
+            <h2><i class="fas fa-edit"></i> Appointment Details</h2>
+            <div class="form-steps">
+                <span class="step active">1. Information</span>
+                <span class="step">2. Confirmation</span>
+                <span class="step">3. Complete</span>
+            </div>
+        </div>
+
+        <form method="post" class="appointment-form">
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <!-- Left Column -->
+                <div class="form-column">
+                    <div class="form-group enhanced">
+                        <label for="id_name">
+                            <i class="fas fa-user"></i> Full Name
+                        </label>
+                        {{ form.name }}
+                        <div class="form-hint">Your full name as it appears on ID</div>
+                    </div>
+
+                    <div class="form-group enhanced">
+                        <label for="id_email">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        {{ form.email }}
+                        <div class="form-hint">We'll send confirmation to this email</div>
+                    </div>
+
+                    <div class="form-group enhanced">
+                        <label for="id_service">
+                            <i class="fas fa-briefcase"></i> Service Type
+                        </label>
+                        <div class="service-select">
+                            {{ form.service }}
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="form-column">
+                    <div class="form-group enhanced">
+                        <label for="id_desired_datetime">
+                            <i class="fas fa-calendar-day"></i> Preferred Date & Time
+                        </label>
+                        <div class="datetime-input">
+                            {{ form.desired_datetime }}
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="form-hint">Select date and time (Weekdays only)</div>
+                    </div>
+
+                    <div class="form-group enhanced">
+                        <label for="id_reason">
+                            <i class="fas fa-comment-dots"></i> Reason for Appointment
+                        </label>
+                        {{ form.reason }}
+                        <div class="char-count">
+                            <span id="charCount">0</span> / 500 characters
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Validation Rules -->
+            <div class="validation-rules">
+                <h4><i class="fas fa-info-circle"></i> Important Information:</h4>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Appointments must be scheduled during business hours (9 AM - 5 PM)</li>
+                    <li><i class="fas fa-check-circle"></i> Weekend appointments are not available</li>
+                    <li><i class="fas fa-check-circle"></i> Please arrive 10 minutes before your scheduled time</li>
+                    <li><i class="fas fa-check-circle"></i> You will receive a confirmation email within 24 hours</li>
+                </ul>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-paper-plane"></i> Schedule Appointment
+                </button>
+                <a href="{% url 'appointment_list' %}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <div class="stat-card">
+            <i class="fas fa-clock"></i>
+            <div class="stat-info">
+                <h3>Response Time</h3>
+                <p>Within 24 hours</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-calendar-check"></i>
+            <div class="stat-info">
+                <h3>Availability</h3>
+                <p>Monday - Friday</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-user-check"></i>
+            <div class="stat-info">
+                <h3>Confirmation</h3>
+                <p>Email & SMS</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Container */
+    .create-appointment-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    /* Page Header */
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px;
+        background: linear-gradient(135deg, #0b3c5d 0%, #1d7a8c 100%);
+        border-radius: 15px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(11, 60, 93, 0.2);
+    }
+
+    .page-header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .page-header .subtitle {
+        font-size: 1.2em;
+        opacity: 0.9;
+        margin-top: 10px;
+    }
+
+    /* Form Card */
+    .appointment-form-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 40px;
+        border: 1px solid #e9ecef;
+    }
+
+    .form-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .form-header h2 {
+        color: #0b3c5d;
+        margin-bottom: 15px;
+        font-size: 1.8em;
+    }
+
+    /* Form Steps */
+    .form-steps {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 20px;
+    }
+
+    .form-steps .step {
+        padding: 10px 25px;
+        border-radius: 25px;
+        background: #fff;
+        color: #6c757d;
+        font-weight: 600;
+        position: relative;
+        transition: all 0.3s ease;
+        border: 2px solid #dee2e6;
+    }
+
+    .form-steps .step.active {
+        background: linear-gradient(135deg, #1d7a8c 0%, #0b3c5d 100%);
+        color: white;
+        border-color: #0b3c5d;
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(29, 122, 140, 0.3);
+    }
+
+    /* Form Layout */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        padding: 40px;
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+    }
+
+    /* Form Groups Enhanced */
+    .form-group.enhanced {
+        margin-bottom: 30px;
+    }
+
+    .form-group.enhanced label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #495057;
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 1.1em;
+    }
+
+    .form-group.enhanced label i {
+        color: #1d7a8c;
+        width: 20px;
+    }
+
+    .form-group.enhanced input,
+    .form-group.enhanced select,
+    .form-group.enhanced textarea {
+        width: 100%;
+        padding: 16px 20px;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+        box-sizing: border-box;
+    }
+
+    .form-group.enhanced input:focus,
+    .form-group.enhanced select:focus,
+    .form-group.enhanced textarea:focus {
+        border-color: #1d7a8c;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(29, 122, 140, 0.1);
+        outline: none;
+        transform: translateY(-2px);
+    }
+
+    /* Custom Select */
+    .service-select {
+        position: relative;
+    }
+
+    .service-select select {
+        appearance: none;
+        padding-right: 50px;
+    }
+
+    .service-select i {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        pointer-events: none;
+    }
+
+    /* Date Time Input */
+    .datetime-input {
+        position: relative;
+    }
+
+    .datetime-input input {
+        padding-right: 50px;
+    }
+
+    .datetime-input i {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #1d7a8c;
+    }
+
+    /* Form Hints */
+    .form-hint {
+        font-size: 0.85em;
+        color: #6c757d;
+        margin-top: 8px;
+        font-style: italic;
+    }
+
+    /* Character Counter */
+    .char-count {
+        text-align: right;
+        font-size: 0.9em;
+        color: #6c757d;
+        margin-top: 8px;
+    }
+
+    /* Textarea */
+    textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    /* Validation Rules */
+    .validation-rules {
+        background: linear-gradient(135deg, #fff8e1 0%, #fff3cd 100%);
+        padding: 25px 40px;
+        border-radius: 12px;
+        margin: 0 40px 40px;
+        border-left: 5px solid #ffc107;
+    }
+
+    .validation-rules h4 {
+        color: #856404;
+        margin-bottom: 15px;
+        font-size: 1.2em;
+    }
+
+    .validation-rules ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .validation-rules li {
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: #856404;
+    }
+
+    .validation-rules li i {
+        color: #28a745;
+        margin-top: 3px;
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        padding: 30px 40px;
+        border-top: 1px solid #e9ecef;
+        background: #f8f9fa;
+    }
+
+    .btn-submit {
+        padding: 18px 45px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+        background: linear-gradient(135deg, #218838 0%, #1ea67e 100%);
+    }
+
+    .btn-cancel {
+        padding: 18px 45px;
+        background: white;
+        color: #dc3545;
+        border: 2px solid #dc3545;
+        border-radius: 12px;
+        font-size: 1.1em;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-cancel:hover {
+        background: #dc3545;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    /* Quick Stats */
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-top: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        border-color: #1d7a8c;
+    }
+
+    .stat-card i {
+        font-size: 2.5em;
+        color: #1d7a8c;
+        min-width: 60px;
+    }
+
+    .stat-info h3 {
+        color: #0b3c5d;
+        margin-bottom: 5px;
+        font-size: 1.3em;
+    }
+
+    .stat-info p {
+        color: #6c757d;
+        margin: 0;
+    }
+</style>
+
+<script>
+    // Character counter for reason textarea
+    document.addEventListener('DOMContentLoaded', function() {
+        const reasonTextarea = document.querySelector('#id_reason');
+        const charCount = document.querySelector('#charCount');
+
+        if (reasonTextarea && charCount) {
+            // Update count on load
+            charCount.textContent = reasonTextarea.value.length;
+
+            // Update count on input
+            reasonTextarea.addEventListener('input', function() {
+                charCount.textContent = this.value.length;
+
+                // Change color if approaching limit
+                if (this.value.length > 450) {
+                    charCount.style.color = '#dc3545';
+                    charCount.style.fontWeight = 'bold';
+                } else if (this.value.length > 400) {
+                    charCount.style.color = '#ffc107';
+                    charCount.style.fontWeight = 'bold';
+                } else {
+                    charCount.style.color = '#6c757d';
+                    charCount.style.fontWeight = 'normal';
+                }
+            });
+        }
+
+        // Add today's date as min for datetime input
+        const datetimeInput = document.querySelector('input[type="datetime-local"]');
+        if (datetimeInput) {
+            const now = new Date();
+            // Format to YYYY-MM-DDThh:mm
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+
+            datetimeInput.min = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+    });
+</script>
+{% endblock %}

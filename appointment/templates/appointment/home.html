@@ -1,0 +1,306 @@
+{% extends 'appointment/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>📅 Appointment Management System</h1>
+        <p class="hero-subtitle">Efficient, Simple, Professional - Manage all your appointments in one place</p>
+
+        {% if user.is_authenticated %}
+        <div class="hero-buttons">
+            <a href="{% url 'create_appointment' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> New Appointment
+            </a>
+            <a href="{% url 'appointment_list' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-list"></i> View Appointments
+            </a>
+        </div>
+        {% else %}
+        <div class="hero-buttons">
+            <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Register
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+    <!-- Dans home.html -->
+<div class="container text-center py-5">
+    <h1 class="display-4">Welcome to Appointment System</h1>
+    <p class="lead">Schedule and manage your appointments easily</p>
+
+    {% if not user.is_authenticated %}
+    <div class="mt-4">
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">Register</a>
+    </div>
+    {% else %}
+    <div class="mt-4">
+        <a href="{% url 'create_appointment' %}" class="btn btn-success btn-lg">Create Appointment</a>
+        <a href="{% url 'appointment_list' %}" class="btn btn-outline-success btn-lg">View My Appointments</a>
+    </div>
+    {% endif %}
+</div>
+{% if user.is_authenticated %}
+<div class="dashboard">
+    <div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fas fa-calendar-check fa-3x" style="color: #28a745;"></i>
+        </div>
+        <h3>Today's Appointments</h3>
+        <div class="stat">{{ today_count }}</div>
+        <p class="text-muted">Scheduled for today</p>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fas fa-clock fa-3x" style="color: #ffc107;"></i>
+        </div>
+        <h3>Pending</h3>
+        <div class="stat">{{ pending_count }}</div>
+        <p class="text-muted">Awaiting approval</p>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fas fa-check-circle fa-3x" style="color: #17a2b8;"></i>
+        </div>
+        <h3>Completed</h3>
+        <div class="stat">{{ completed_count }}</div>
+        <p class="text-muted">Successfully handled</p>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-icon">
+            <i class="fas fa-chart-line fa-3x" style="color: #6f42c1;"></i>
+        </div>
+        <h3>Total</h3>
+        <div class="stat">{{ total_count }}</div>
+        <p class="text-muted">All appointments</p>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h2 class="section-title">Quick Actions</h2>
+    <div class="action-grid">
+        <a href="{% url 'create_appointment' %}" class="action-card">
+            <i class="fas fa-plus-circle fa-2x"></i>
+            <h4>New Appointment</h4>
+            <p>Schedule a new meeting</p>
+        </a>
+
+        <a href="{% url 'appointment_list' %}" class="action-card">
+            <i class="fas fa-list-alt fa-2x"></i>
+            <h4>View All</h4>
+            <p>See all appointments</p>
+        </a>
+
+        <a href="#" class="action-card">
+            <i class="fas fa-calendar-alt fa-2x"></i>
+            <h4>Calendar View</h4>
+            <p>Monthly calendar</p>
+        </a>
+
+        <a href="#" class="action-card">
+            <i class="fas fa-chart-bar fa-2x"></i>
+            <h4>Statistics</h4>
+            <p>View reports</p>
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="features">
+    <h2 class="section-title">Why Choose Our System?</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <i class="fas fa-bolt fa-2x"></i>
+            <h4>Fast & Efficient</h4>
+            <p>Book appointments in minutes, not hours</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fas fa-bell fa-2x"></i>
+            <h4>Smart Reminders</h4>
+            <p>Never miss an appointment again</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fas fa-shield-alt fa-2x"></i>
+            <h4>Secure & Private</h4>
+            <p>Your data is protected with encryption</p>
+        </div>
+
+        <div class="feature-card">
+            <i class="fas fa-mobile-alt fa-2x"></i>
+            <h4>Mobile Friendly</h4>
+            <p>Access from any device, anywhere</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, rgba(11, 60, 93, 0.9) 0%, rgba(29, 122, 140, 0.9) 100%);
+        color: white;
+        padding: 80px 30px;
+        text-align: center;
+        border-radius: 15px;
+        margin-bottom: 50px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-content h1 {
+        font-size: 3em;
+        margin-bottom: 20px;
+        font-weight: 700;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3em;
+        margin-bottom: 40px;
+        opacity: 0.9;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-lg {
+        padding: 15px 35px;
+        font-size: 1.1em;
+        border-radius: 10px;
+    }
+
+    .btn-outline-primary {
+        background: transparent;
+        border: 2px solid white;
+        color: white;
+    }
+
+    .btn-outline-primary:hover {
+        background: white;
+        color: #0b3c5d;
+    }
+
+    /* Dashboard Cards */
+    .card-icon {
+        margin-bottom: 20px;
+    }
+
+    .dashboard-card h3 {
+        color: #495057;
+        font-size: 1.2em;
+        margin-bottom: 15px;
+    }
+
+    .dashboard-card .stat {
+        font-size: 2.8em;
+        font-weight: 700;
+        color: #1d7a8c;
+        margin: 15px 0;
+    }
+
+    /* Quick Actions */
+    .section-title {
+        text-align: center;
+        color: #0b3c5d;
+        margin: 50px 0 30px;
+        font-size: 2em;
+        font-weight: 700;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-top: 30px;
+    }
+
+    .action-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .action-card:hover {
+        transform: translateY(-8px);
+        border-color: #1d7a8c;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .action-card i {
+        color: #1d7a8c;
+        margin-bottom: 20px;
+    }
+
+    .action-card h4 {
+        color: #0b3c5d;
+        margin-bottom: 10px;
+    }
+
+    .action-card p {
+        color: #6c757d;
+        font-size: 0.95em;
+    }
+
+    /* Features */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        margin-top: 30px;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card i {
+        color: #1d7a8c;
+        margin-bottom: 20px;
+    }
+
+    .feature-card h4 {
+        color: #0b3c5d;
+        margin-bottom: 15px;
+    }
+
+    .feature-card p {
+        color: #6c757d;
+        line-height: 1.6;
+    }
+</style>
+
+<!-- Ajouter Font Awesome pour les icônes -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+{% endblock %}
